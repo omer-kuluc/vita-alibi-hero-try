@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SplitText } from 'gsap/SplitText'
 import { VIDEO } from '../config'
+import { createNoteTimeline } from './note'
 import { buildRibbon } from '../lib/ribbon'
 import { pageScroll } from '../lib/scroll'
 
@@ -24,7 +24,7 @@ export function createTrail({ q, stage, reduced }) {
   const track = q('.hero-track')[0]
   const journey = q('.journey')[0]
   const svg = q('.trail')[0]
-  const notesLayer = q('.notes')[0]
+  const notesLayer = q('.notes--trail')[0]
   const drop = q('.drop')[0]
   const el = {
     shadow: q('.ribbon__shadow')[0],
@@ -37,35 +37,18 @@ export function createTrail({ q, stage, reduced }) {
   // The watch scene that follows the journey. Its strap is a copy of the end
   // of the ribbon (see the handover in update()).
   const scene = q('.choose')[0]
+  const chooseTrack = q('.choose-track')[0]
   const strap = q('.strap__ribbon')[0]
   const strapPaths = q('.strap__ribbon path')
 
   // Each note unrolls like a scroll, then its words settle in.
-  const notes = q('.note').map((note) => {
-    const find = gsap.utils.selector(note)
-    const split = SplitText.create(find('.note__text'), { type: 'words', wordsClass: 'note__word' })
-    const tl = gsap.timeline({ paused: true })
-
-    if (reduced) {
-      tl.set(note, { autoAlpha: 1 })
-    } else {
-      // Transforms and opacity only (see Trail.css): the window and the rail
-      // come down, the sheet goes up inside the window by the same amount.
-      const unroll = { duration: 1, ease: 'power3.out', force3D: true }
-      tl.set(note, { autoAlpha: 1 })
-        .fromTo(find('.note__unroll'), { yPercent: -100 }, { yPercent: 0, ...unroll }, 0)
-        .fromTo(find('.note__sheet'), { yPercent: 100 }, { yPercent: 0, ...unroll }, 0)
-        .fromTo(find('.note__rail'), { yPercent: -100 }, { yPercent: 0, ...unroll }, 0)
-        .fromTo(find('.note__shadow'), { scaleY: 0 }, { scaleY: 1, ...unroll }, 0)
-        .from(find('.note__index'), { opacity: 0, duration: 0.5 }, 0.3)
-        .from(
-          split.words,
-          { opacity: 0, y: 10, duration: 0.6, stagger: 0.03, ease: 'power2.out', force3D: true },
-          0.35,
-        )
-    }
-    return { el: note, tl, shown: false, at: Infinity }
-  })
+  // Only the notes along the ribbon; the player scene has its own.
+  const notes = q('.notes--trail .note').map((note) => ({
+    el: note,
+    tl: createNoteTimeline(note, reduced),
+    shown: false,
+    at: Infinity,
+  }))
 
   let geo = null
   let ribbon = null
@@ -73,13 +56,17 @@ export function createTrail({ q, stage, reduced }) {
   let handedOver = null
 
   function layout() {
+    // Measured to the fraction of a pixel: these lengths come from vh units
+    // and are rarely whole, and offsetHeight would round each of them. Rounded,
+    // the ribbon ends up to a pixel short of where the watch scene pins, and
+    // its tail shifts by that much as the strap takes over from it.
+    const pageTop = (node) => node.getBoundingClientRect().top + window.scrollY
     const width = stage.clientWidth
-    const heroH = hero.offsetHeight
-    const journeyH = journey.offsetHeight
+    const heroH = hero.getBoundingClientRect().height
     // Nothing to measure while the page is not laid out (e.g. a hidden tab).
-    if (!width || !heroH || !journeyH) return
+    if (!width || !heroH || !journey.offsetHeight) return
     // Scroll position at which the sticky hero is released.
-    const trackEnd = track.offsetTop + track.offsetHeight - heroH
+    const trackEnd = pageTop(track) + track.getBoundingClientRect().height - heroH
 
     // Where the chosen drop of the final video frame sits on screen.
     const videoW = heroH * (VIDEO.width / VIDEO.height)
@@ -90,7 +77,7 @@ export function createTrail({ q, stage, reduced }) {
     // where the watch scene pins: one hero height of scroll brings the scene
     // from the bottom of the screen to the top. Its last stretch runs
     // straight down, so it can turn into the strap.
-    const span = heroH + journeyH
+    const span = pageTop(chooseTrack) - trackEnd
     // Phones have no room beside the straight tail, so there the ribbon makes
     // a fourth bend for the fourth note (and the journey is longer, see
     // --journey-h). Either way the meander is 0.75 screens per bend.
@@ -103,7 +90,7 @@ export function createTrail({ q, stage, reduced }) {
     ribbon = buildRibbon({ x0, y0, width, span, tail, ribbonWidth, narrow, waves: narrow ? 2 : 1.5 })
     geo = { trackEnd, span, x0, y0 }
 
-    const height = heroH + journeyH
+    const height = span
     svg.style.top = notesLayer.style.top = `${trackEnd}px`
     notesLayer.style.height = `${height}px`
     svg.setAttribute('width', width)
@@ -162,7 +149,13 @@ export function createTrail({ q, stage, reduced }) {
 
   function update() {
     if (!geo) return
-    const scrolled = pageScroll.y - geo.trackEnd
+    // The page's real position, not the eased one the other scenes follow
+    // (lib/scroll.js). The ribbon lies on the page and the drop is fixed to the
+    // screen: the ribbon's head stays under the drop only if it has gone
+    // exactly as far as the page has. Following the eased position it trailed
+    // the page by a few pixels, behind the drop on the way down and ahead of it
+    // on the way back up.
+    const scrolled = window.scrollY - geo.trackEnd
     const k = clamp(0, 1, scrolled / geo.span) * ribbon.count
 
     if (k !== lastK) {
@@ -183,6 +176,8 @@ export function createTrail({ q, stage, reduced }) {
         // Roll back up faster than it unrolled.
         if (show) note.tl.timeScale(1).play()
         else note.tl.timeScale(2.2).reverse()
+        // its dust rises as it opens and settles as it closes (Trail.css)
+        note.el.classList.toggle('is-open', show)
       })
     }
 
@@ -190,8 +185,7 @@ export function createTrail({ q, stage, reduced }) {
 
     // Handover. Once the watch scene is pinned the ribbon scrolls away with
     // the page, so an identical copy of its tail takes over inside the scene.
-    // Decided from the browser's own position: that is what pins the scene.
-    const pinned = window.scrollY - geo.trackEnd >= geo.span
+    const pinned = scrolled >= geo.span
     if (pinned !== handedOver) {
       handedOver = pinned
       strap.style.visibility = pinned ? 'visible' : 'hidden'

@@ -20,3 +20,10 @@ export const NOTES = [
   'And the route those roads take is shaped by the choices we make at every crossroads.',
   'And we make all of these choices while our time is swiftly running out.',
 ]
+
+// The two notes beside the mp3 player. Dreams and fairy tales are two
+// separate holidays: the second note offers one or the other.
+export const PLAYER_NOTES = [
+  "With Vita Alibi you can step away, if only for a little while, from all of life's rush of choices.",
+  'Only one choice will remain: a holiday inside a dream or a fairy tale.',
+]

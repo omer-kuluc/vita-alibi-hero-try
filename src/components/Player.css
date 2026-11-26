@@ -1,0 +1,469 @@
+/* Scroll distance for the scene: one screen for CHOOSE to leave, then the
+   length of the scene itself. Nothing is drawn here. */
+.player-track {
+  height: calc(100vh + var(--player-scroll));
+  height: calc(100svh + var(--player-scroll));
+  pointer-events: none;
+}
+
+/* Everything in the scene, fixed to the screen and placed from JS
+   (src/animations/player.js). Hidden until CHOOSE lets go of its two Os. */
+.listen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  font-family: var(--font-display);
+}
+
+/* ------------------------------------------------------------------
+   Earbuds and cable
+------------------------------------------------------------------ */
+.wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+.wire__cable {
+  fill: none;
+  stroke: var(--c-purple-deep);
+  stroke-width: var(--wire-w, 2.5px);
+  stroke-linecap: round;
+}
+
+.wire__joint,
+.wire__barrel {
+  fill: var(--c-purple-deep);
+}
+
+.wire__pin {
+  fill: var(--c-light);
+}
+
+.bud__shell,
+.bud__stem {
+  fill: var(--c-purple-deep);
+}
+
+.bud__face {
+  fill: var(--c-purple);
+}
+
+.bud__grille {
+  color: var(--c-light);
+  opacity: 0.55;
+}
+
+#bud-grille circle {
+  fill: var(--c-light);
+}
+
+/* One soft ring of sound from each bud as the player wakes. */
+.bud__wave {
+  fill: none;
+  stroke: var(--c-purple);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------
+   Notes in the air
+------------------------------------------------------------------ */
+/* From the moment the display starts, a handful of notes drift about the
+   screen: each rises a little, leans one way and then the other, and fades,
+   on its own slow clock. They keep time by themselves, not by the scroll. */
+.tunes {
+  --tune: clamp(1.05rem, 2.1vw, 1.9rem);
+
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.listen.is-playing .tunes {
+  opacity: 1;
+}
+
+.tune {
+  --lean: 10deg;
+  --dx: 0.6em;
+  --o: 0.6;
+
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: -0.5em 0 0 -0.5em;
+  color: var(--c-purple);
+  font-size: calc(var(--tune) * var(--k, 1));
+  line-height: 1;
+  opacity: 0;
+  animation: tune-drift var(--d, 9s) ease-in-out var(--wait, 0s) infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+.listen.is-playing .tune {
+  animation-play-state: running;
+}
+
+.tune .player__note {
+  display: block;
+  height: 1em;
+  opacity: 1;
+}
+
+@keyframes tune-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0.9em, 0) rotate(calc(var(--lean) * -1)) scale(0.85);
+  }
+
+  18% {
+    opacity: var(--o);
+  }
+
+  50% {
+    transform: translate3d(var(--dx), -1.2em, 0) rotate(var(--lean)) scale(1);
+  }
+
+  82% {
+    opacity: var(--o);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dx) * -0.6), -3.2em, 0) rotate(calc(var(--lean) * -0.6)) scale(1.05);
+  }
+}
+
+/* Each note's place, size, pace and colour. Negative waits start them at
+   different points of their drift, so they never move in step. The places
+   below are for upright screens: down the sides of the player, and in the
+   corners the two parchments leave free. */
+.tune:nth-child(1) { --x: 9%; --y: 46%; --k: 1.1; --d: 9s; --wait: -1s; }
+.tune:nth-child(2) { --x: 89%; --y: 41%; --k: 0.95; --d: 11s; --wait: -6s; --lean: -12deg; --dx: -0.7em; }
+.tune:nth-child(3) { --x: 13%; --y: 63%; --k: 0.8; --d: 8s; --wait: -4s; color: var(--c-watch); --o: 0.7; }
+.tune:nth-child(4) { --x: 87%; --y: 57%; --k: 1.15; --d: 10s; --wait: -8s; color: var(--c-purple-deep); --o: 0.5; }
+.tune:nth-child(5) { --x: 85%; --y: 26%; --k: 0.9; --d: 12s; --wait: -3s; --lean: -9deg; }
+.tune:nth-child(6) { --x: 11%; --y: 88%; --k: 1; --d: 9.5s; --wait: -7s; --dx: 0.8em; }
+.tune:nth-child(7) { --x: 91%; --y: 11%; --k: 0.85; --d: 10.5s; --wait: -2s; color: var(--c-watch); --o: 0.7; --dx: -0.5em; }
+.tune:nth-child(8) { --x: 7%; --y: 9%; --k: 1.05; --d: 11.5s; --wait: -9s; color: var(--c-purple-deep); --o: 0.5; }
+.tune:nth-child(9) { --x: 18%; --y: 75%; --k: 0.75; --d: 8.5s; --wait: -5.5s; --lean: 14deg; }
+.tune:nth-child(10) { --x: 84%; --y: 71%; --k: 0.9; --d: 9s; --wait: -0.5s; --lean: -11deg; --dx: -0.6em; }
+
+/* Landscape: the parchments are at the player's sides, so the notes take the
+   open corners and the space above and below the parchments. */
+@media (min-width: 900px) and (min-aspect-ratio: 11 / 10) {
+  .tune:nth-child(1) { --x: 11%; --y: 18%; }
+  .tune:nth-child(2) { --x: 24%; --y: 80%; }
+  .tune:nth-child(3) { --x: 7%; --y: 66%; }
+  .tune:nth-child(4) { --x: 35%; --y: 13%; }
+  .tune:nth-child(5) { --x: 64%; --y: 20%; }
+  .tune:nth-child(6) { --x: 79%; --y: 38%; }
+  .tune:nth-child(7) { --x: 91%; --y: 16%; }
+  .tune:nth-child(8) { --x: 71%; --y: 90%; }
+  .tune:nth-child(9) { --x: 31%; --y: 92%; }
+  .tune:nth-child(10) { --x: 94%; --y: 54%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tune {
+    animation: none;
+    opacity: var(--o);
+  }
+}
+
+/* A copy of an O of CHOOSE: same face, size (set from JS) and colour. */
+.listen__o {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--c-white);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------------------------
+   The player: a box built from the model's rendered layers
+------------------------------------------------------------------ */
+.player {
+  /* Width in px, set from JS; everything else is a share of it. */
+  --pw: 240px;
+  --thickness: 0.07;
+  --t: calc(var(--pw) * var(--thickness));
+  --corner: calc(var(--pw) * 0.033);
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pw);
+  height: calc(var(--pw) * 1.5);
+  margin: calc(var(--pw) * -0.75) 0 0 calc(var(--pw) * -0.5);
+  perspective: calc(var(--pw) * 4.4);
+  color: var(--c-white);
+  will-change: transform;
+}
+
+.player__shadow {
+  position: absolute;
+  inset: 5% 7% 1%;
+  border-radius: var(--corner);
+  box-shadow: 0 calc(var(--pw) * 0.07) calc(var(--pw) * 0.13) rgba(74, 40, 96, 0.3);
+}
+
+.player__turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.player__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transform: translateZ(calc(var(--t) / 2));
+}
+
+.player__back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--corner);
+  background: #b9481f;
+  transform: translateZ(calc(var(--t) / -2));
+}
+
+/* The sides of the slab, hinged on the edges of its face. */
+.player__edge {
+  position: absolute;
+  background: #cf5425;
+}
+
+.player__edge--left,
+.player__edge--right {
+  top: var(--corner);
+  bottom: var(--corner);
+  width: var(--t);
+  transform-origin: 0 50%;
+  transform: translateZ(calc(var(--t) / 2)) rotateY(90deg);
+}
+
+.player__edge--left {
+  left: 0;
+  background: #b9481f;
+}
+
+.player__edge--right {
+  left: 100%;
+}
+
+.player__edge--top {
+  left: var(--corner);
+  right: var(--corner);
+  top: 0;
+  height: var(--t);
+  background: #f47f4d;
+  transform-origin: 50% 0;
+  transform: translateZ(calc(var(--t) / 2)) rotateX(-90deg);
+}
+
+/* the volume rocker on the model's right side */
+.player__volume {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 14%;
+  height: 15%;
+  border-radius: calc(var(--t) * 0.2);
+  background: var(--c-purple-deep);
+}
+
+/* Screen and buttons stand proud of the face by the height the model gives
+   them. `--press` (0..1, from GSAP) pushes one most of the way in. */
+.player__screen,
+.player__key {
+  --press: 0;
+
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--t) / 2 + var(--pw) * var(--raise) * (1 - var(--press) * 0.75)));
+}
+
+.player__screen img,
+.player__key img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* A darker slice halfway down, which reads as the part's side wall when the
+   player turns. */
+.player__screen::before,
+.player__key::before {
+  content: '';
+  position: absolute;
+  inset: 2.5%;
+  border-radius: calc(var(--pw) * 0.012);
+  background: #47316e;
+  transform: translateZ(calc(var(--pw) * var(--raise) * -0.5 * (1 - var(--press) * 0.75)));
+}
+
+.player__key::before {
+  inset: 5%;
+  border-radius: 50%;
+}
+
+/* --- lettering ------------------------------------------------------ */
+.player__letter,
+.player__word {
+  font-size: calc(var(--pw) * 0.085);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.player__letter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.player__word {
+  position: absolute;
+  top: 63.6%;
+  font-size: calc(var(--pw) * 0.06);
+  transform: translateZ(calc(var(--t) / 2 + 1px)) translate(-50%, -50%);
+}
+
+/* midway between the pause button and the buttons either side of it */
+.player__word--a {
+  left: 38.1%;
+}
+
+.player__word--bi {
+  left: 62.7%;
+}
+
+/* the pause mark */
+.player__bars {
+  position: absolute;
+  left: 34%;
+  right: 34%;
+  top: 30%;
+  bottom: 30%;
+  border-inline: calc(var(--pw) * 0.011) solid var(--c-white);
+}
+
+/* --- display -------------------------------------------------------- */
+/* The title of what is playing runs across the screen with its notes, the
+   way it does on a small player. */
+.player__display {
+  position: absolute;
+  inset: 12% 6%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.player__marquee {
+  display: flex;
+  width: max-content;
+  animation: player-tune 12s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.listen.is-playing .player__marquee {
+  animation-play-state: running;
+}
+
+.player__tune {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding-right: 0.55em;
+  font-size: calc(var(--pw) * 0.108);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.player__tune b {
+  font-weight: inherit;
+  letter-spacing: 0.03em;
+}
+
+.player__note {
+  flex: none;
+  width: auto;
+  height: 0.82em;
+  max-width: none;
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+@keyframes player-tune {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player__marquee {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Notes
+------------------------------------------------------------------ */
+/* The same parchment as along the ribbon (Trail.css); only its width in
+   columns is set here. `top` comes from JS. */
+.notes--listen {
+  --note-cols: 3;
+
+  z-index: 3;
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  .notes--listen {
+    --note-cols: 4;
+  }
+}
+
+/* Landscape: a note on either side of the player (the same query places them
+   in src/animations/player.js). On the 8-column grid that leaves the middle
+   two columns for the player. */
+@media (min-width: 900px) and (min-aspect-ratio: 11 / 10) {
+  .notes--listen {
+    --note-cols: 3;
+  }
+}
+
+@media (min-width: 1200px) and (min-aspect-ratio: 11 / 10) {
+  .notes--listen {
+    --note-cols: 4;
+  }
+}

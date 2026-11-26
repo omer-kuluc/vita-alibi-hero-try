@@ -66,6 +66,106 @@
   right: var(--grid-margin);
 }
 
+/* ------------------------------------------------------------------
+   Parchment dust
+------------------------------------------------------------------ */
+/* The flecks a scroll sheds as it opens (placed in Trail.jsx). `.is-open` is
+   set on the note as it starts to unroll: each fleck leaves the edge it came
+   from, eases out to its own spot around the note, and hangs there, turning
+   slowly, until the note is rolled up again. Transforms and opacity only.
+
+   The layer is a size container, so distances can be given in hundredths of
+   the note's width (cqw) and the cloud scales with the note. */
+.note__dust {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.note__mote {
+  position: absolute;
+  left: var(--sx);
+  top: 0;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.3);
+  /* on the way back: quicker than it came */
+  transition:
+    transform 0.5s ease-in,
+    opacity 0.4s ease-out;
+  will-change: transform, opacity;
+}
+
+.note__mote.is-low {
+  top: 100%;
+}
+
+.note.is-open .note__mote {
+  opacity: var(--o);
+  transform: translate3d(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqw), 0) scale(1);
+  transition:
+    transform 2.6s cubic-bezier(0.16, 0.84, 0.3, 1) var(--wait),
+    opacity 1.1s ease-out var(--wait);
+}
+
+/* The fleck itself: an uneven scrap, not a dot. */
+.note__mote b {
+  position: absolute;
+  left: calc(var(--s) * -0.5);
+  top: calc(var(--s) * -0.35);
+  width: var(--s);
+  height: calc(var(--s) * 0.7);
+  background: var(--c-purple);
+  clip-path: polygon(8% 30%, 46% 0, 100% 22%, 86% 78%, 38% 100%, 0 70%);
+  transform: rotate(var(--r));
+  animation: mote-drift var(--d) ease-in-out infinite alternate;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.note.is-open .note__mote b {
+  animation-play-state: running;
+}
+
+.note__mote--2 b {
+  background: var(--c-lavender);
+  clip-path: polygon(0 40%, 30% 0, 82% 8%, 100% 60%, 60% 100%, 14% 86%);
+}
+
+.note__mote--3 b {
+  background: color-mix(in srgb, var(--c-purple) 55%, white);
+  clip-path: polygon(20% 0, 100% 34%, 74% 100%, 0 66%);
+}
+
+@keyframes mote-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r));
+  }
+
+  to {
+    transform: translate3d(calc(var(--k) * 0.9em), calc(var(--k) * -1.1em), 0)
+      rotate(calc(var(--r) + var(--k) * 50deg));
+  }
+}
+
+/* Phones: half as many. */
+@media (max-width: 767px) {
+  .note__mote:nth-child(n + 12) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note__mote,
+  .note.is-open .note__mote {
+    transition: none;
+  }
+
+  .note__mote b {
+    animation: none;
+  }
+}
+
 .note__body {
   position: relative;
   transform: rotate(-1.6deg);

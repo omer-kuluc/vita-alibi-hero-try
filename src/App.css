@@ -34,6 +34,7 @@
      screens that note sits beside the straight end of the ribbon. */
   --journey-h: 270vh;
   --choose-scroll: 300vh; /* how long the watch scene stays pinned */
+  --player-scroll: 320vh; /* the earbuds and the mp3 player, after CHOOSE has left */
   --c-watch: #f1652f; /* the ribbon's final colour: strap, dial and the CHOOSE screen */
 
   --drop-size: clamp(38px, 3.8vw, 64px);

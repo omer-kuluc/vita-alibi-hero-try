@@ -1,29 +1,46 @@
 import { NOTES } from '../config'
+import { deckle } from '../lib/deckle'
 import './Trail.css'
 
 // lowercase: Cinzel Decorative keeps its plain capitals there
 const NUMERALS = ['i', 'ii', 'iii', 'iv', 'v']
 
-// Deckled left and right edges for a parchment sheet, as a clip-path polygon.
-// Seeded, so every sheet is torn differently but identically on each load.
-function deckle(seed) {
+const SHEETS = NOTES.map((_, i) => deckle(31 + i * 17))
+
+// Parchment dust: the flecks an old scroll sheds as it is opened. Half rise
+// from its top edge and half fall from its bottom one, each to its own spot
+// around the note, where it then hangs in the air. Seeded like the deckle, so
+// every note has its own dust but the same on each load. Distances are in
+// hundredths of the note's width; Trail.css does the moving.
+function dust(seed, count = 22) {
   let a = seed
   const rand = () => {
     a = (a * 1664525 + 1013904223) % 4294967296
     return a / 4294967296
   }
-  const steps = 36
-  const right = []
-  const left = []
-  for (let i = 0; i <= steps; i++) {
-    const y = ((i / steps) * 100).toFixed(1)
-    right.push(`${(100 - rand() * 1.5).toFixed(2)}% ${y}%`)
-    left.push(`${(rand() * 1.5).toFixed(2)}% ${y}%`)
-  }
-  return `polygon(${[...right, ...left.reverse()].join(',')})`
+  const between = (min, max) => min + rand() * (max - min)
+  return Array.from({ length: count }, (_, i) => {
+    const low = i % 2 === 1
+    // the odd larger flake, fainter than the specks
+    const flake = i % 7 === 3
+    return {
+      className: `note__mote note__mote--${1 + (i % 3)}${low ? ' is-low' : ''}`,
+      style: {
+        '--sx': `${between(4, 96).toFixed(1)}%`,
+        '--dx': between(-30, 30).toFixed(1),
+        '--dy': ((low ? 1 : -1) * between(6, 58)).toFixed(1),
+        '--s': `${(flake ? between(11, 16) : between(4, 9)).toFixed(1)}px`,
+        '--o': (flake ? between(0.18, 0.28) : between(0.35, 0.65)).toFixed(2),
+        '--r': `${Math.round(between(-60, 60))}deg`,
+        '--wait': `${between(0, 0.55).toFixed(2)}s`,
+        '--d': `${between(5, 10).toFixed(1)}s`,
+        '--k': ((rand() < 0.5 ? -1 : 1) * between(0.6, 1.2)).toFixed(2),
+      },
+    }
+  })
 }
 
-const SHEETS = NOTES.map((_, i) => deckle(31 + i * 17))
+const DUST = NOTES.map((_, i) => dust(701 + i * 53))
 
 // The ribbon the drop leaves behind, the notes at its bends, and the drop
 // itself. All geometry is computed in src/animations/trail.js; this is only
@@ -31,9 +48,17 @@ const SHEETS = NOTES.map((_, i) => deckle(31 + i * 17))
 export default function Trail() {
   return (
     <>
-      <div className="notes">
+      <div className="notes notes--trail">
         {NOTES.map((text, i) => (
           <article className="note" key={i}>
+            {/* behind the parchment, so it never crosses the text */}
+            <div className="note__dust" aria-hidden="true">
+              {DUST[i].map((mote, n) => (
+                <i className={mote.className} style={mote.style} key={n}>
+                  <b />
+                </i>
+              ))}
+            </div>
             <div className="note__body">
               <i className="note__shadow" />
               <div className="note__unroll">
