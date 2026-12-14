@@ -13,6 +13,7 @@ import Journey from './components/Journey'
 import Trail from './components/Trail'
 import Choose from './components/Choose'
 import Player from './components/Player'
+import Pick from './components/Pick'
 import GridOverlay from './components/GridOverlay'
 import Loader from './components/Loader'
 import { useLenis } from './hooks/useLenis'
@@ -22,6 +23,7 @@ import { createHeroScroll } from './animations/heroScroll'
 import { createTrail } from './animations/trail'
 import { createWatch } from './animations/watch'
 import { createPlayer } from './animations/player'
+import { createPick } from './animations/pick'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -46,6 +48,8 @@ function App() {
       const disposeWatch = createWatch({ q })
       // after the watch: it takes over two letters that scene splits up
       const disposePlayer = createPlayer({ q, reduced })
+      // after the player: it swaps words on the player's display and notes
+      const disposePick = createPick({ q })
 
       return () => {
         loader.dispose()
@@ -53,6 +57,7 @@ function App() {
         disposeTrail()
         disposeWatch()
         disposePlayer()
+        disposePick()
       }
     },
     { scope: stage },
@@ -64,6 +69,7 @@ function App() {
       <Journey />
       <Choose />
       <Player />
+      <Pick />
       <Trail />
       <Loader />
       <GridOverlay />

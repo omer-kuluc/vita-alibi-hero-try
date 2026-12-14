@@ -35,6 +35,7 @@
   --journey-h: 270vh;
   --choose-scroll: 300vh; /* how long the watch scene stays pinned */
   --player-scroll: 320vh; /* the earbuds and the mp3 player, after CHOOSE has left */
+  --pick-scroll: 140vh; /* ESCAPE turns to PICK; the parchments name the two holidays */
   --c-watch: #f1652f; /* the ribbon's final colour: strap, dial and the CHOOSE screen */
 
   --drop-size: clamp(38px, 3.8vw, 64px);
