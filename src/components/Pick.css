@@ -4,21 +4,22 @@
   pointer-events: none;
 }
 
-/* PICK on the player's display, in the place of the running title. Added to
-   the display from JS, so it turns with the player and is sized like the
-   title it replaces. */
+/* The new title on the player's display, over the old one: the same running
+   line of words and notes (a copy of the player's own, made in JS), so it
+   turns with the player and is sized and animated like the one it replaces. */
 .pick-label {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: calc(var(--pw) * 0.12);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
   opacity: 0;
-  will-change: transform, opacity;
+  will-change: opacity;
+}
+
+/* a longer line: it is given longer to cross, so it runs at the same pace */
+.pick-label__run {
+  animation-duration: 30s;
 }
 
 /* The name of a holiday and what it is, set in the middle of a parchment
@@ -64,4 +65,22 @@
   width: 46%;
   height: 46%;
   fill: var(--c-white);
+}
+
+/* Once they carry the names of the holidays, the two parchments can be
+   picked (the class is set from JS). The player's layer takes no pointer
+   events of its own; these two then do. */
+.notes--listen .note.is-pickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pick-name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pick-name:focus-visible {
+  outline: 2px solid var(--c-white);
+  outline-offset: -10px;
 }

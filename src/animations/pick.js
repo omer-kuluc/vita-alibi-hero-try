@@ -32,13 +32,14 @@ const CONTROLS = {
   t: 'M4 10.5h16v3H4z', // quieter
 }
 
-// When each change happens, as fractions of the scroll distance. They
-// overlap: the display first, then both parchments together, then the buttons.
-const T = {
-  label: [0.05, 0.38],
-  names: [0.26, 0.66],
-  controls: [0.52, 0.92],
-}
+// Everything changes together, over this stretch of the scroll distance: the
+// display, both parchments and the buttons.
+const CHANGE = [0.12, 0.62]
+const T = { label: CHANGE, names: CHANGE, controls: CHANGE }
+// From here the two parchments can be picked.
+const PICKABLE = 0.6
+// Where each parchment leads.
+const PATHS = ['/somnium', '/fabula']
 
 /**
  * The player's last beat: ESCAPE on its display turns to PICK, the two
@@ -51,19 +52,34 @@ const T = {
  * display and parchments here and taken out again on teardown; at the top of
  * this stretch everything of the player's is exactly as its own scene left it.
  */
-export function createPick({ q }) {
+export function createPick({ q, onPick }) {
   const display = q('.player__display')[0]
   const marquee = q('.player__marquee')[0]
 
-  const label = document.createElement('span')
+  // The new title runs across the display as the old one does, notes and
+  // all: a copy of the player's own running title with the words changed.
+  const label = document.createElement('div')
   label.className = 'pick-label'
-  label.textContent = 'pick'
+  const running = marquee.cloneNode(true)
+  running.classList.add('pick-label__run')
+  running.querySelectorAll('b').forEach((word) => {
+    word.textContent = 'pick a vacation world'
+  })
+  label.appendChild(running)
   display.appendChild(label)
 
   const notes = q('.notes--listen .note').map((note, i) => {
     const sheet = note.querySelector('.note__sheet')
-    const name = document.createElement('div')
+    // a link, so the choice can be made from the keyboard too
+    const name = document.createElement('a')
     name.className = 'pick-name'
+    name.href = PATHS[i]
+    name.tabIndex = -1
+    const pick = (event) => {
+      event.preventDefault()
+      onPick?.(PATHS[i])
+    }
+    note.addEventListener('click', pick)
     const title = document.createElement('span')
     title.className = 'pick-name__title'
     title.textContent = NAMES[i].title
@@ -73,7 +89,16 @@ export function createPick({ q }) {
     name.append(title, kind)
     sheet.appendChild(name)
     const paper = PAPERS[i].from.map((from, k) => gsap.utils.interpolate(from, PAPERS[i].to[k]))
-    return { el: note, text: note.querySelector('.note__text'), name, title, kind, paper }
+    return {
+      el: note,
+      text: note.querySelector('.note__text'),
+      index: note.querySelector('.note__index'),
+      name,
+      title,
+      kind,
+      paper,
+      pick,
+    }
   })
 
   // The player's buttons. Their letters and the two words beside the pause
@@ -109,12 +134,16 @@ export function createPick({ q }) {
     el.style.transform = `translate3d(0, ${(drop * (1 - here)).toFixed(2)}px, 0)`
   }
 
+  let pickable = false
+
   function render() {
     const p = driver.progress
 
     const named = span(p, T.label[0], T.label[1], (t) => t)
-    leave(marquee, named, 0)
-    arrive(label, named, 8)
+    // One running title fades straight into the other, so there are notes
+    // on the display the whole way through.
+    marquee.style.opacity = named ? 1 - named : ''
+    label.style.opacity = named
 
     // both parchments at once: the sentence out, the name in, and the paper
     // changing colour underneath
@@ -123,6 +152,8 @@ export function createPick({ q }) {
     const dyed = span(p, from, to)
     notes.forEach((note) => {
       leave(note.text, t, 10)
+      // its numeral goes with the sentence: a choice is not a numbered note
+      dim(note.index, t)
       arrive(note.title, t, 12)
       // the line under the name follows a little behind it
       arrive(note.kind, span(p, from + 0.05, to + 0.05, (x) => x), 12)
@@ -144,6 +175,15 @@ export function createPick({ q }) {
       arrive(key.icon, plain, 0)
     })
     words.forEach((word) => dim(word, plain))
+
+    const open = p >= PICKABLE
+    if (open !== pickable) {
+      pickable = open
+      notes.forEach((note) => {
+        note.el.classList.toggle('is-pickable', open)
+        note.name.tabIndex = open ? 0 : -1
+      })
+    }
   }
 
   const driver = { progress: 0 }
@@ -159,6 +199,9 @@ export function createPick({ q }) {
     marquee.style.opacity = ''
     notes.forEach((note) => {
       note.name.remove()
+      note.el.removeEventListener('click', note.pick)
+      note.el.classList.remove('is-pickable')
+      note.index.style.filter = ''
       note.text.style.opacity = ''
       note.text.style.transform = ''
       note.el.style.removeProperty('--parchment')

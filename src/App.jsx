@@ -24,6 +24,8 @@ import { createTrail } from './animations/trail'
 import { createWatch } from './animations/watch'
 import { createPlayer } from './animations/player'
 import { createPick } from './animations/pick'
+import { rollTo } from './lib/pageRoll'
+import { HOLIDAYS } from './holidays'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -49,7 +51,11 @@ function App() {
       // after the watch: it takes over two letters that scene splits up
       const disposePlayer = createPlayer({ q, reduced })
       // after the player: it swaps words on the player's display and notes
-      const disposePick = createPick({ q })
+      const disposePick = createPick({
+        q,
+        // a parchment was picked: roll this page up and open that holiday's
+        onPick: (path) => rollTo(path, HOLIDAYS[path.slice(1)].ground),
+      })
 
       return () => {
         loader.dispose()

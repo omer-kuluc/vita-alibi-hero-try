@@ -1,0 +1,67 @@
+/* The layer a page change is played on (lib/pageRoll.js). */
+.page-roll {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* The bare ground of the page being opened, with the roll along its top
+   edge. It is moved as one piece, up and then down again. `--thick` is the
+   roll's thickness in px, which grows as it takes up paper (set from JS). */
+.page-roll__sheet {
+  --thick: 22;
+  --t: calc(var(--thick) * 1px);
+
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 5px),
+    var(--ground);
+  will-change: transform;
+}
+
+/* The rolled paper: a cylinder the width of the screen, lit from above, with
+   the faint lines of its turns along it. */
+.page-roll__roll {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: calc(var(--t) * -0.5);
+  height: var(--t);
+  border-radius: calc(var(--t) * 0.5);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 46px),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ground) 62%, black) 0%,
+      color-mix(in srgb, var(--ground) 60%, white) 18%,
+      color-mix(in srgb, var(--ground) 82%, white) 34%,
+      var(--ground) 58%,
+      color-mix(in srgb, var(--ground) 66%, black) 86%,
+      color-mix(in srgb, var(--ground) 50%, black) 100%
+    );
+  box-shadow: 0 calc(var(--t) * 0.22) calc(var(--t) * 0.5) rgba(44, 29, 87, 0.3);
+}
+
+/* The page above the roll lifts towards it: it darkens just before it is
+   taken up. */
+.page-roll__lift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + var(--t) * 0.3);
+  height: calc(var(--t) * 2.2);
+  background: linear-gradient(180deg, rgba(44, 29, 87, 0), rgba(44, 29, 87, 0.26));
+}
+
+/* and the roll throws a shadow on the ground it has uncovered */
+.page-roll__shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--t) * 0.3);
+  height: calc(var(--t) * 1.8);
+  background: linear-gradient(180deg, rgba(20, 10, 40, 0.3), rgba(20, 10, 40, 0));
+}

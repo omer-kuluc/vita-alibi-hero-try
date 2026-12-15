@@ -1,0 +1,65 @@
+/* A holiday's page: one plain ground in its parchment's colour, the same
+   faint lines across it as CHOOSE has, and its name in the middle. */
+.holiday {
+  /* laid over the main page, which is kept as it is underneath */
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-items: center;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 5px),
+    var(--ground);
+  color: var(--c-white);
+  font-family: var(--font-display);
+  text-align: center;
+}
+
+.holiday__inner > * {
+  grid-column: 1 / -1;
+}
+
+.holiday__kind {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  line-height: 1;
+}
+
+.holiday__title {
+  margin-top: 0.18em;
+  font-size: clamp(2.6rem, 11vw, 8.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.holiday__text {
+  max-width: 28em;
+  margin: 1.2em auto 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.45vw, 1.4rem);
+  line-height: 1.45;
+}
+
+.holiday__back {
+  justify-self: center;
+  margin-top: 3em;
+  padding: 0.6em 0.2em;
+  color: inherit;
+  font-size: clamp(0.68rem, 1vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 250, 242, 0.6);
+}
+
+.holiday__back:hover,
+.holiday__back:focus-visible {
+  border-bottom-color: var(--c-white);
+}
+
+/* The main page holds still underneath while a holiday's page is up. */
+html.is-away {
+  overflow: hidden;
+}
