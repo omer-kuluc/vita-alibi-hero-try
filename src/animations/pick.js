@@ -52,7 +52,7 @@ const PATHS = ['/somnium', '/fabula']
  * display and parchments here and taken out again on teardown; at the top of
  * this stretch everything of the player's is exactly as its own scene left it.
  */
-export function createPick({ q, onPick }) {
+export function createPick({ q, onPick, onPickable }) {
   const display = q('.player__display')[0]
   const marquee = q('.player__marquee')[0]
 
@@ -68,6 +68,14 @@ export function createPick({ q, onPick }) {
   label.appendChild(running)
   display.appendChild(label)
 
+  // What the display says once a choice is made: SELECTED WORLD, and its
+  // name, written out a letter at a time.
+  const chosen = document.createElement('div')
+  chosen.className = 'pick-chosen'
+  chosen.innerHTML = '<span class="pick-chosen__line">selected world</span><span class="pick-chosen__name"></span>'
+  display.appendChild(chosen)
+  const chosenName = chosen.lastChild
+
   const notes = q('.notes--listen .note').map((note, i) => {
     const sheet = note.querySelector('.note__sheet')
     // a link, so the choice can be made from the keyboard too
@@ -77,7 +85,7 @@ export function createPick({ q, onPick }) {
     name.tabIndex = -1
     const pick = (event) => {
       event.preventDefault()
-      onPick?.(PATHS[i])
+      select(i)
     }
     note.addEventListener('click', pick)
     const title = document.createElement('span')
@@ -111,7 +119,7 @@ export function createPick({ q, onPick }) {
     icon.className = 'pick-icon'
     icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
     el.appendChild(icon)
-    return { letter: el.querySelector('.player__letter'), icon }
+    return { el, letter: el.querySelector('.player__letter'), icon }
   })
   const dim = (el, t) => {
     const gone = span(t, 0, 0.55)
@@ -132,6 +140,49 @@ export function createPick({ q, onPick }) {
     const here = span(t, 0.45, 1, out)
     el.style.opacity = here
     el.style.transform = `translate3d(0, ${(drop * (1 - here)).toFixed(2)}px, 0)`
+  }
+
+  // A parchment is picked. The player answers first: the arrow on that side
+  // (back for the left parchment, forward for the right) is pressed and
+  // lights, and the display stops running and names the world. Only then is
+  // the page changed.
+  let selecting = false
+  function select(i) {
+    if (selecting) return
+    selecting = true
+    const key = keys[i] // CONTROLS lists back, then forward
+    const name = NAMES[i].title.toLowerCase()
+    chosenName.innerHTML = [...name].map((letter) => `<span>${letter}</span>`).join('')
+    const reset = () => {
+      key.el.classList.remove('is-picked')
+      gsap.set(key.el, { '--press': 0 })
+      gsap.set(chosen, { opacity: 0 })
+      label.style.visibility = ''
+      selecting = false
+    }
+    gsap
+      .timeline()
+      .to(key.el, { '--press': 1, duration: 0.14, ease: 'power2.in' })
+      .add(() => key.el.classList.add('is-picked'))
+      .to(key.el, { '--press': 0.55, duration: 0.3, ease: 'back.out(2)' })
+      // the running line gives way to the fixed one
+      .to(label, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, 0.05)
+      .fromTo(chosen, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.25)
+      .fromTo(
+        chosenName.children,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.28, stagger: 0.07, ease: 'power2.out' },
+        0.4,
+      )
+      // a moment to read it, then the page is rolled up
+      .add(() => onPick?.(PATHS[i]), '+=0.45')
+      // and once the page is covered, the player is put back as it was
+      .add(() => {
+        reset()
+        gsap.set(label, { autoAlpha: 1 })
+        label.style.opacity = ''
+        render()
+      }, '+=1.7')
   }
 
   let pickable = false
@@ -183,6 +234,7 @@ export function createPick({ q, onPick }) {
         note.el.classList.toggle('is-pickable', open)
         note.name.tabIndex = open ? 0 : -1
       })
+      if (open) onPickable?.()
     }
   }
 
@@ -196,6 +248,7 @@ export function createPick({ q, onPick }) {
   return () => {
     unscrub()
     label.remove()
+    chosen.remove()
     marquee.style.opacity = ''
     notes.forEach((note) => {
       note.name.remove()

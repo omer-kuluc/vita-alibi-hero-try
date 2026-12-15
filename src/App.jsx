@@ -25,7 +25,7 @@ import { createWatch } from './animations/watch'
 import { createPlayer } from './animations/player'
 import { createPick } from './animations/pick'
 import { rollTo } from './lib/pageRoll'
-import { HOLIDAYS } from './holidays'
+import { HOLIDAYS, HOME_GROUND, pictureReady } from './holidays'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -54,7 +54,16 @@ function App() {
       const disposePick = createPick({
         q,
         // a parchment was picked: roll this page up and open that holiday's
-        onPick: (path) => rollTo(path, HOLIDAYS[path.slice(1)].ground),
+        onPick: (path) => {
+          const name = path.slice(1)
+          rollTo(path, {
+            from: HOME_GROUND,
+            to: HOLIDAYS[name].roll ?? HOLIDAYS[name].ground,
+            ready: pictureReady(name),
+          })
+        },
+        // the parchments can be picked from here on: have the pictures ready
+        onPickable: () => Object.keys(HOLIDAYS).forEach(pictureReady),
       })
 
       return () => {

@@ -3,12 +3,18 @@ html.is-loading {
   overflow: hidden;
 }
 
-/* Keep the scrollbar's space while it is hidden. Otherwise the page gets
-   narrower the moment scrolling is allowed: the hero jumps sideways, and the
-   ribbon, which was measured against the wider page, no longer lines up with
-   the watch at its end. */
+/* No scrollbar is drawn, on any page. If one appeared the moment scrolling is
+   allowed, the page would get narrower: the hero would jump sideways and the
+   ribbon, measured against the wider page, would no longer line up with the
+   watch at its end. Keeping its space free instead left a strip down the
+   right edge in the document's colour, beside the loader and the pictures.
+   The page still scrolls by wheel, touch and keyboard. */
 html {
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 .loader {

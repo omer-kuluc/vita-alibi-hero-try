@@ -84,3 +84,64 @@
   outline: 2px solid var(--c-white);
   outline-offset: -10px;
 }
+
+/* ------------------------------------------------------------------
+   A choice is made
+------------------------------------------------------------------ */
+/* The arrow that was pressed lights: a cream disc under its mark, which
+   turns purple. */
+.pick-icon::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: var(--c-light);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.pick-icon svg {
+  position: relative;
+  transition: fill 0.25s ease;
+}
+
+.player__key.is-picked .pick-icon::before {
+  opacity: 1;
+}
+
+.player__key.is-picked .pick-icon svg {
+  fill: var(--c-purple-deep);
+}
+
+/* The display, once a world is chosen: two fixed lines in place of the
+   running one. */
+.pick-chosen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.pick-chosen__line {
+  font-size: calc(var(--pw) * 0.042);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  /* tracking adds a space after the last letter; push the line back */
+  text-indent: 0.22em;
+}
+
+.pick-chosen__name {
+  font-size: calc(var(--pw) * 0.098);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.pick-chosen__name span {
+  display: inline-block;
+}

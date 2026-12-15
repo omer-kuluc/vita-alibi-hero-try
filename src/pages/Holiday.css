@@ -63,3 +63,67 @@
 html.is-away {
   overflow: hidden;
 }
+
+/* ------------------------------------------------------------------
+   A holiday with a picture
+------------------------------------------------------------------ */
+/* The picture fills the page; the words move to the top, into its sky. */
+.holiday--pictured {
+  align-items: start;
+}
+
+/* Kept on the door: on a wide screen the picture is cropped above and below,
+   on an upright one at its sides. */
+.holiday__picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 52% 78%;
+}
+
+/* a little dusk behind the words, so they hold against the bright sky */
+.holiday--pictured::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62%;
+  background: linear-gradient(180deg, rgba(44, 29, 87, 0.62), rgba(44, 29, 87, 0.28) 55%, rgba(44, 29, 87, 0));
+  pointer-events: none;
+}
+
+.holiday--pictured .holiday__inner {
+  position: relative;
+  z-index: 1;
+  padding-top: clamp(2rem, 7svh, 5rem);
+}
+
+.holiday--pictured .holiday__title {
+  font-size: clamp(2.4rem, 8.5vw, 6.5rem);
+}
+
+/* Each letter rises from behind the lower edge of its own box. The box is
+   padded and pulled back by as much, so the swash of the S is not cut off. */
+.holiday__letter {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.14em 0.1em;
+  margin: -0.14em -0.065em;
+  vertical-align: top;
+}
+
+.holiday__letter > span {
+  display: inline-block;
+}
+
+.holiday--pictured .holiday__back {
+  margin-top: 1.8em;
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .holiday__picture {
+    object-position: 52% 50%;
+  }
+}
